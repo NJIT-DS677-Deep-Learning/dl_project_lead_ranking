@@ -18,7 +18,7 @@ reported number comes from a Wulver job, and its log is committed under `experim
 | | Irteza | Nikunj |
 |---|---|---|
 | Wulver setup | Clone, environment, data, GitHub push access, `env_check` on `ia393` | Data and GitHub push access on `nk784` (environment check already passed) |
-| Shared code | `leadrank.data` (load, TabReD split, subsets), model interface and registry, `experiments/config.yaml` | `leadrank.run` (entry point), `leadrank.collect`, `sweep_cpu.sbatch`, `replicate.sbatch` |
+| Shared code | `leadrank.data` (load, TabReD split, subsets), model interface and registry, `experiments/config.yaml` | `leadrank.run` (entry point), `leadrank.collect`, `sweep_cpu.sbatch`, `replicate.sbatch`, `replicate_cpu.sbatch` |
 | Models | Tuned XGBoost, TabPFN, transductive transformer | Logistic regression, MLP, FT-Transformer |
 | Replication (component C) | XGBoost, full data, vs. 0.9601 | MLP vs. 0.9500, FT-Transformer vs. 0.9622 |
 | Sweep (component D) | 3 models × 4 sizes × 3 seeds = 36 runs on `ia393` | 3 models × 4 sizes × 3 seeds = 36 runs on `nk784` |
@@ -188,7 +188,7 @@ the cut list (section 7).
    - Categoricals go in as integer codes.
    - Early stopping on validation.
    - Random or Optuna search within the budget in `experiments/config.yaml`.
-2. **Replication:** submit 3 seeds on full data to the CPU partition, using Nikunj's `replicate.sbatch`.
+2. **Replication:** submit 3 seeds on full data to the CPU partition, using Nikunj's `replicate_cpu.sbatch`.
    The target is 0.9601 ROC AUC.
 
 **Mon 7**
@@ -244,7 +244,9 @@ the cut list (section 7).
    - `--partition=course`
    - no `--gres` line
    - `--cpus-per-task=8`
-5. **Write `experiments/wulver/replicate.sbatch <model> <partition>`:**
+5. **Write `experiments/wulver/replicate.sbatch <model>` (GPU) and `replicate_cpu.sbatch <model>` (CPU).**
+   Slurm reads the partition from the `#SBATCH` lines before the script runs, so a script argument can't
+   choose it; hence one script per partition, as with the sweep.
    - A 3-task array with seeds 0–2 on full data.
    - A longer time limit (12 hours) for the GPU models.
 6. **Write `src/leadrank/collect.py`:** every result JSON → `experiments/results/summary.csv`.
