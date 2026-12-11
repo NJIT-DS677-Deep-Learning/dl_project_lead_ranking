@@ -5,6 +5,134 @@ The plan itself is in [WORK_PLAN.md](WORK_PLAN.md).
 
 ---
 
+## Fri Dec 11 — XGBoost, TabPFN and transductive sweeps finished on Wulver (Irteza)
+
+**Branch:** `feat/irteza-models`. Results are in `experiments/results/<model>/` and
+`experiments/results/summary.csv` (from `python -m leadrank.collect`).
+
+### Run
+
+All 43 jobs from commit `6909e30` completed with exit code 0 on Dec 10–11:
+- a smoke task per model, with each sweep held behind its smoke task (`--dependency=afterok`)
+- XGBoost, TabPFN and transductive sweeps: 4 sizes × 3 seeds each
+- XGBoost full-data replication: 3 seeds
+
+| Run | Longest task |
+|---|---|
+| XGBoost sweep (8 CPUs) | 27 min at 50,000 rows |
+| XGBoost full-data replication (16 CPUs) | 43 min |
+| TabPFN sweep (MIG 10 GB) | 10 min at 50,000 rows |
+| Transductive sweep (MIG 10 GB) | 3 min |
+
+### Results, test months (mean ± std over seeds 0–2)
+
+Top-10% capture; the ceiling is 0.518:
+
+| Rows | TabPFN | XGBoost | Transductive |
+|---|---|---|---|
+| 500 | 0.481 ± 0.028 | 0.472 ± 0.021 | 0.272 ± 0.009 |
+| 2,000 | 0.504 ± 0.001 | 0.508 ± 0.002 | 0.389 ± 0.002 |
+| 10,000 | 0.510 ± 0.001 | 0.514 ± 0.001 | 0.496 ± 0.010 |
+| 50,000 | 0.513 ± 0.001 | 0.515 ± 0.000 | 0.510 ± 0.004 |
+| full (224,320) | — | 0.516 ± 0.000 | — |
+
+ROC AUC:
+
+| Rows | TabPFN | XGBoost | Transductive |
+|---|---|---|---|
+| 500 | 0.937 ± 0.004 | 0.920 ± 0.003 | 0.762 ± 0.013 |
+| 2,000 | 0.951 ± 0.001 | 0.943 ± 0.000 | 0.855 ± 0.004 |
+| 10,000 | 0.956 ± 0.001 | 0.951 ± 0.000 | 0.920 ± 0.011 |
+| 50,000 | 0.959 ± 0.000 | 0.955 ± 0.001 | 0.937 ± 0.008 |
+| full (224,320) | — | 0.960 ± 0.001 | — |
+
+**Seed by seed:** for each seed both models train on the same rows, so the seeds pair up.
+- **Capture:** TabPFN beats XGBoost on all 3 seeds at 500 rows (+0.001, +0.013, +0.011). It loses on
+  all 3 at 2,000 (−0.001, −0.002, −0.007), and at 10,000 and 50,000.
+- **ROC AUC:** TabPFN beats XGBoost on 12 of 12 pairs, by +0.016 to +0.018 at 500 and +0.003 to
+  +0.005 at 50,000.
+
+### What this says about the claim
+
+- **The claim is not supported at 2,000 rows** on its own metric (top-10% capture): XGBoost is ahead
+  on every seed.
+- **At 500 rows** TabPFN is ahead on every seed, but three pairs are too few to call it shown. A sign
+  test on 3 of 3 gives one-sided p = 0.125.
+- **Separately, TabPFN ranks better overall** (ROC AUC) at every size tested. The top-10% metric is
+  close to its ceiling from 2,000 rows on, so it can't show that.
+- **The full-data XGBoost replication** reaches 0.960 ROC AUC. Check this against TabReD's Homesite
+  table for section B.
+- **How to frame this in section E is open.** For the Friday call: the claim's metric was fixed
+  before the runs, so anything else (ROC AUC, a tighter cut) has to be reported as exploratory.
+- **Limit:** per-quote test scores were not saved, so there are no bootstrap intervals on the test
+  set. Saving them would need a rerun of the 500 and 2,000 tasks (about 20 minutes).
+
+---
+
+## Thu Dec 10 — XGBoost, TabPFN, transductive transformer; Wulver checks (Irteza)
+
+**Branch:** `feat/irteza-models`, built on `feat/data-interface` (#3) with `feat/runner` (#1) merged in,
+so it runs on Wulver before those merge.
+
+### Built
+
+| File | What it does |
+|---|---|
+| `src/leadrank/models/xgboost_model.py` | Random search, 30 configurations by default, early stopping on validation, native categorical splits, `min_child_weight` capped by training size |
+| `src/leadrank/models/tabpfn_model.py` | TabPFN with default settings and no tuning; the training subset is the context |
+| `src/leadrank/models/transductive.py` | Assignment 3 transductive transformer. The unlabeled half of each training set comes from validation features (never labels). Test rows are seen only at scoring time |
+| `src/leadrank/models/__init__.py` | Registry slots filled with lazy imports (`_lazy("module")`), so a logreg job never imports torch or TabPFN |
+| `tests/test_irteza_models.py` | Each model on a small synthetic table, including a category code never seen in training |
+
+**Nikunj:** register logreg and MLP the same way: `"logreg": _lazy("logreg")`, `"mlp": _lazy("mlp")`.
+
+### Checked
+
+- **Tests:** 16 passed, 2 skipped. The skips are TabPFN, which needs its weights, and the real-data
+  split test.
+- **Through the runner on real data**, at seed 0. These are laptop smoke checks:
+
+  | Model | Rows | Trials | Test capture | Of ceiling | Test AUC | Val AUC | Time |
+  |---|---|---|---|---|---|---|---|
+  | xgboost | 500 | 30 | 0.445 | 85.9% | 0.914 | 0.908 | 204 s |
+  | xgboost | 2,000 | 30 | 0.506 | 97.8% | 0.942 | 0.937 | 223 s |
+  | transductive | 500 | 2 | 0.252 | 48.6% | 0.739 | 0.751 | 25 s |
+
+- **Wulver, account ia393:**
+  - Environment built with `uv sync`: torch 2.15 with CUDA, tabpfn 9.2.0, xgboost 3.4.1, optuna 5.0.0.
+  - `python -m leadrank.data` printed TabReD's exact split counts.
+  - The environment check passed on a MIG 2g.10gb slice.
+- **TabPFN memory test on Wulver** (TabPFN-3.5, default settings, seed 0, validation months):
+
+  | Rows | Val AUC | Peak GPU | Time |
+  |---|---|---|---|
+  | 2,000 | 0.946 | 6.9 GiB | 63 s |
+  | 10,000 | 0.951 | 7.0 GiB | 81 s |
+  | 50,000 | 0.954 | 7.3 GiB | 261 s |
+
+  Every size fits in the 10 GB slice, so the TabPFN sweep keeps all four sizes.
+
+### Things worth knowing
+
+- **TabPFN-3.5 weights need a licence.** They're downloaded only after the licence is accepted on
+  ux.priorlabs.ai, plus a `TABPFN_TOKEN` (set in `~/.bashrc`, never in the repo). TabPFN 9.2.0 gives
+  the same error for "no token" and for "licence not accepted".
+- **Job scripts can start in the wrong folder.** The scripts use `#!/bin/bash -l` and a relative
+  `.venv` path, so any `cd` in `~/.bash_profile` moves the job out of the repo before it activates the
+  environment. Irteza fixed his own profile. Suggestion for #1: add `cd "$SLURM_SUBMIT_DIR"` near the
+  top of each `.sbatch`.
+- **The headline metric is close to saturated.** At 2,000 rows XGBoost already reaches 97.8% of the
+  top-10% capture ceiling (19% of quotes convert, so the top 10% can hold at most about 52% of
+  converters). Differences between models at the top will be small, so section E should also report
+  ROC AUC.
+
+### Unblocked for Nikunj
+
+The same steps as Dec 8. #3 still needs your review. The XGBoost, TabPFN and transductive sweeps are
+running from this branch on Irteza's account.
+
+---
+
 ## Tue Dec 8 — data module, model interface, sweep config (Irteza)
 
 **Branch:** `feat/data-interface`

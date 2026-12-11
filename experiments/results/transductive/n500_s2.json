@@ -1,0 +1,31 @@
+{
+  "model": "transductive",
+  "n_train": 500,
+  "full": false,
+  "seed": 2,
+  "test": {
+    "capture": 0.2789072426937738,
+    "capture_of_ceiling": 0.5386503067484663,
+    "roc_auc": 0.7772161461507154,
+    "log_loss": 0.5342064915413123
+  },
+  "val_auc": 0.777593598725721,
+  "trials": 8,
+  "params": {
+    "d": 256,
+    "dropout": 0.1448437868204218,
+    "lr": 0.00015281727443592524,
+    "weight_decay": 9.914278447164818e-06,
+    "best_epoch": 29,
+    "set_size": 128,
+    "sets_per_step": 4,
+    "context_draws": 8,
+    "residual": true
+  },
+  "runtime_s": 46.19,
+  "peak_gpu_gib": 0.18,
+  "slurm_job_id": "1770521",
+  "slurm_array_task_id": "2",
+  "host": "n0802",
+  "git_commit": "6909e30184ba3981c0af733c577cd4d00097419c"
+}
