@@ -1,0 +1,21 @@
+# Sweep settings and per-model trial budgets (WORK_PLAN.md, section 2).
+# `python -m leadrank.run` passes each model its entry under `models:` as `cfg`.
+# A model's owner may add keys to its own entry (max_epochs, batch size...); budgets change only by
+# agreement, and the cut list (section 7) shrinks every tuned model by the same factor.
+
+sizes: [500, 2000, 10000, 50000]  # training rows drawn from the window before February 2015
+seeds: [0, 1, 2]
+
+models:
+  logreg:
+    n_trials: 10  # values of C on a log grid from 1e-4 to 100
+  xgboost:
+    n_trials: 30
+  mlp:
+    n_trials: 20  # TabReD ran 100; noted in section C
+  ft_transformer:
+    n_trials: 10
+  tabpfn:
+    n_trials: 1  # not tuned: the training subset is the context, default settings
+  transductive:
+    n_trials: 8
