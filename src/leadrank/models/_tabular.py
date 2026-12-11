@@ -13,6 +13,8 @@ the rest of the training window.
 """
 from __future__ import annotations
 
+import os
+import time
 import warnings
 
 import numpy as np
@@ -21,6 +23,42 @@ from sklearn.preprocessing import QuantileTransformer
 
 TARGET = "QuoteConversion_Flag"
 MISSING = "__missing__"
+
+
+class Deadline:
+    """When to stop training: `margin_s` seconds before the Slurm job's time limit.
+
+    Slurm gives each job its end time in SLURM_JOB_END_TIME. Past the deadline,
+    a search starts no new trial and a running trial stops after its current
+    epoch, keeping its best epoch so far. A job that would otherwise be killed
+    then still writes its result, marked as cut short. Outside Slurm there is no
+    deadline.
+    """
+
+    def __init__(self, margin_s: float):
+        end = os.environ.get("SLURM_JOB_END_TIME")
+        self.at = float(end) - float(margin_s) if end else None
+
+    def passed(self) -> bool:
+        return self.at is not None and time.time() > self.at
+
+
+def check_params(params: dict, expected: set[str], model: str) -> dict:
+    """A fixed configuration from config.yaml, with exactly the keys the model's search space has."""
+    params = dict(params)
+    if set(params) != expected:
+        raise ValueError(f"{model} params need exactly {sorted(expected)}, got {sorted(params)}")
+    return params
+
+
+def batch_size_for(n: int, cap: int) -> int:
+    """min(cap, n / 16), at least 32: every epoch takes at least about 16 optimizer steps.
+
+    With TabReD's fixed batch of 1024, a 500-row subset would get one step per
+    epoch, and early stopping (patience 16 epochs) would end training after
+    about 16 steps.
+    """
+    return min(cap, max(32, n // 16))
 
 
 def labels(df: pd.DataFrame) -> np.ndarray:
