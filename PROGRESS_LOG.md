@@ -5,6 +5,70 @@ The plan itself is in [WORK_PLAN.md](WORK_PLAN.md).
 
 ---
 
+## Fri Dec 11 — XGBoost, TabPFN and transductive sweeps finished on Wulver (Irteza)
+
+**Branch:** `feat/irteza-models`. Results are in `experiments/results/<model>/` and
+`experiments/results/summary.csv` (from `python -m leadrank.collect`).
+
+### Run
+
+All 43 jobs from commit `6909e30` completed with exit code 0 on Dec 10–11:
+- a smoke task per model, with each sweep held behind its smoke task (`--dependency=afterok`)
+- XGBoost, TabPFN and transductive sweeps: 4 sizes × 3 seeds each
+- XGBoost full-data replication: 3 seeds
+
+| Run | Longest task |
+|---|---|
+| XGBoost sweep (8 CPUs) | 27 min at 50,000 rows |
+| XGBoost full-data replication (16 CPUs) | 43 min |
+| TabPFN sweep (MIG 10 GB) | 10 min at 50,000 rows |
+| Transductive sweep (MIG 10 GB) | 3 min |
+
+### Results, test months (mean ± std over seeds 0–2)
+
+Top-10% capture; the ceiling is 0.518:
+
+| Rows | TabPFN | XGBoost | Transductive |
+|---|---|---|---|
+| 500 | 0.481 ± 0.028 | 0.472 ± 0.021 | 0.272 ± 0.009 |
+| 2,000 | 0.504 ± 0.001 | 0.508 ± 0.002 | 0.389 ± 0.002 |
+| 10,000 | 0.510 ± 0.001 | 0.514 ± 0.001 | 0.496 ± 0.010 |
+| 50,000 | 0.513 ± 0.001 | 0.515 ± 0.000 | 0.510 ± 0.004 |
+| full (224,320) | — | 0.516 ± 0.000 | — |
+
+ROC AUC:
+
+| Rows | TabPFN | XGBoost | Transductive |
+|---|---|---|---|
+| 500 | 0.937 ± 0.004 | 0.920 ± 0.003 | 0.762 ± 0.013 |
+| 2,000 | 0.951 ± 0.001 | 0.943 ± 0.000 | 0.855 ± 0.004 |
+| 10,000 | 0.956 ± 0.001 | 0.951 ± 0.000 | 0.920 ± 0.011 |
+| 50,000 | 0.959 ± 0.000 | 0.955 ± 0.001 | 0.937 ± 0.008 |
+| full (224,320) | — | 0.960 ± 0.001 | — |
+
+**Seed by seed:** for each seed both models train on the same rows, so the seeds pair up.
+- **Capture:** TabPFN beats XGBoost on all 3 seeds at 500 rows (+0.001, +0.013, +0.011). It loses on
+  all 3 at 2,000 (−0.001, −0.002, −0.007), and at 10,000 and 50,000.
+- **ROC AUC:** TabPFN beats XGBoost on 12 of 12 pairs, by +0.016 to +0.018 at 500 and +0.003 to
+  +0.005 at 50,000.
+
+### What this says about the claim
+
+- **The claim is not supported at 2,000 rows** on its own metric (top-10% capture): XGBoost is ahead
+  on every seed.
+- **At 500 rows** TabPFN is ahead on every seed, but three pairs are too few to call it shown. A sign
+  test on 3 of 3 gives one-sided p = 0.125.
+- **Separately, TabPFN ranks better overall** (ROC AUC) at every size tested. The top-10% metric is
+  close to its ceiling from 2,000 rows on, so it can't show that.
+- **The full-data XGBoost replication** reaches 0.960 ROC AUC. Check this against TabReD's Homesite
+  table for section B.
+- **How to frame this in section E is open.** For the Friday call: the claim's metric was fixed
+  before the runs, so anything else (ROC AUC, a tighter cut) has to be reported as exploratory.
+- **Limit:** per-quote test scores were not saved, so there are no bootstrap intervals on the test
+  set. Saving them would need a rerun of the 500 and 2,000 tasks (about 20 minutes).
+
+---
+
 ## Thu Dec 10 — XGBoost, TabPFN, transductive transformer; Wulver checks (Irteza)
 
 **Branch:** `feat/irteza-models`, built on `feat/data-interface` (#3) with `feat/runner` (#1) merged in,

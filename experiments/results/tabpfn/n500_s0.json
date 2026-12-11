@@ -1,0 +1,25 @@
+{
+  "model": "tabpfn",
+  "n_train": 500,
+  "full": false,
+  "seed": 0,
+  "test": {
+    "capture": 0.45012706480304954,
+    "capture_of_ceiling": 0.8693251533742331,
+    "roc_auc": 0.9332097446825744,
+    "log_loss": 0.2612259078410794
+  },
+  "val_auc": 0.9289890110419569,
+  "trials": 1,
+  "params": {
+    "tabpfn_version": "9.2.0",
+    "checkpoint": "package default",
+    "random_state": 0
+  },
+  "runtime_s": 89.69,
+  "peak_gpu_gib": 6.869,
+  "slurm_job_id": "1770531",
+  "slurm_array_task_id": "0",
+  "host": "n0802",
+  "git_commit": "6909e30184ba3981c0af733c577cd4d00097419c"
+}
