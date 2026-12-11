@@ -17,6 +17,8 @@
 set -euo pipefail
 echo "host: $(hostname)  job: $SLURM_JOB_ID  account: $SLURM_JOB_ACCOUNT  started: $(date)"
 nvidia-smi
+# #!/bin/bash -l reads ~/.bash_profile, and a cd there would move the job out of the repo.
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
 source .venv/bin/activate
 python - <<'EOF'
 import sklearn, torch, xgboost
