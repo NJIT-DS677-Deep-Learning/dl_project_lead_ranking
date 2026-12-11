@@ -13,8 +13,20 @@ models:
     n_trials: 30
   mlp:
     n_trials: 20  # TabReD ran 100; noted in section C
+    # Full-data replication (component C): TabReD's tuned Homesite configuration, trained as is
+    # (paper/exp/mlp/homesite-insurance/evaluation/0.toml; their test ROC AUC 0.9500).
+    full:
+      params: {n_blocks: 1, d_block: 512, dropout: 0.6781613841554205,
+               lr: 1.953619219179762e-05, weight_decay: 2.7471120313639337e-06}
   ft_transformer:
     n_trials: 10
+    # Full-data replication: TabReD's tuned Homesite configuration, trained as is
+    # (paper/exp/ft_transformer/homesite-insurance/evaluation/0.toml; their test ROC AUC 0.9622).
+    # A search on full data doesn't fit: TabReD's single run took 2.5 hours on a full 80 GB A100.
+    full:
+      params: {n_blocks: 3, d_block: 128, attention_dropout: 0.11777636977924688,
+               ffn_dropout: 0.09585861179736897, lr: 3.405284535814795e-05,
+               weight_decay: 0.00013289855371901834}
   tabpfn:
     n_trials: 1  # not tuned: the training subset is the context, default settings
   transductive:

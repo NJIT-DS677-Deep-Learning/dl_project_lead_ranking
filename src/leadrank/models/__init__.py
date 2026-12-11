@@ -9,11 +9,13 @@ Every model is one function:
   empty, in which case the model uses its own defaults.
 - Tune on `val` only, choose by validation ROC AUC, never look at the test split.
 
-To add a model, write `leadrank/models/<name>.py` with that `fit`, import `Fitted` inside `fit` (or at
-module level; this package imports nothing heavy), and fill its slot below.
+To add a model, write `leadrank/models/<module>.py` with that `fit` and fill its slot below with
+`_lazy("<module>")`. The module is imported only when that model runs, so a logistic regression job
+never loads torch or TabPFN.
 """
 from __future__ import annotations
 
+import importlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -31,12 +33,23 @@ class Fitted:
     predict: Callable[[pd.DataFrame], np.ndarray] = field(repr=False)  # conversion probability per row
 
 
+def _lazy(module: str) -> Callable[..., Fitted]:
+    """`fit` from leadrank.models.<module>, imported on first call."""
+
+    def fit(train, val, spec, seed, cfg):
+        return importlib.import_module(f"leadrank.models.{module}").fit(train, val, spec, seed, cfg)
+
+    fit.__qualname__ = f"{module}.fit"
+    return fit
+
+
 # Registry names are also the --model values of `python -m leadrank.run`. None = not written yet.
+# Module names avoid `xgboost.py` / `tabpfn.py`, which would read like the libraries they wrap.
 REGISTRY: dict[str, Callable[..., Fitted] | None] = {
-    "logreg": None,  # Nikunj
-    "xgboost": None,  # Irteza
-    "mlp": None,  # Nikunj
-    "ft_transformer": None,  # Nikunj
-    "tabpfn": None,  # Irteza
-    "transductive": None,  # Irteza
+    "logreg": _lazy("logreg"),  # Nikunj
+    "xgboost": None,  # Irteza (#4)
+    "mlp": _lazy("mlp"),  # Nikunj
+    "ft_transformer": _lazy("ft_transformer"),  # Nikunj
+    "tabpfn": None,  # Irteza (#4)
+    "transductive": None,  # Irteza (#4)
 }
