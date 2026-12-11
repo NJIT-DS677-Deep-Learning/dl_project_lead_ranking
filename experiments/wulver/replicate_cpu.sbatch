@@ -18,6 +18,8 @@ MODEL=${1:?usage: submit.sh experiments/wulver/replicate_cpu.sbatch <model>}
 SEED=$SLURM_ARRAY_TASK_ID
 
 echo "model=$MODEL n_train=full seed=$SEED host=$(hostname) started: $(date)"
+# #!/bin/bash -l reads ~/.bash_profile, and a cd there would move the job out of the repo.
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
 source .venv/bin/activate
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
