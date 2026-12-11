@@ -59,18 +59,22 @@ def parse_args(argv=None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def model_cfg(path: Path, name: str) -> dict:
+def model_cfg(path: Path, name: str, full: bool = False) -> dict:
     """This model's entry under `models:` in experiments/config.yaml.
 
-    A bare number is read as the trial budget. A missing file or entry gives {},
-    and the model falls back to its own defaults (the log shows which applied).
+    A bare number is read as the trial budget. An entry's `full:` block holds
+    settings for full-data runs only (the replication), laid over the rest of
+    the entry; sweep runs ignore it. A missing file or entry gives {}, and the
+    model falls back to its own defaults (the log shows which applied).
     """
     if not path.exists():
         return {}
     entry = ((yaml.safe_load(path.read_text()) or {}).get("models") or {}).get(name)
     if entry is None:
         return {}
-    return {"n_trials": entry} if isinstance(entry, int) else dict(entry)
+    cfg = {"n_trials": entry} if isinstance(entry, int) else dict(entry)
+    for_full = cfg.pop("full", None) or {}
+    return cfg | for_full if full else cfg
 
 
 def get_fit(name: str):
@@ -132,7 +136,7 @@ def main(argv=None) -> dict:
     df, spec = data.load(args.data)
     train = data.training_subset(df, args.n_train, args.seed)
     val, test = df[df["split"] == "val"], df[df["split"] == "test"]
-    cfg = model_cfg(args.config, args.model)
+    cfg = model_cfg(args.config, args.model, full=args.n_train is None)
     print(f"rows: train={len(train)} val={len(val)} test={len(test)} | cfg={cfg or 'model defaults'}", flush=True)
 
     fit = get_fit(args.model)
@@ -157,6 +161,7 @@ def main(argv=None) -> dict:
         "val_auc": float(fitted.val_auc),
         "trials": count_trials(fitted.trials),
         "params": fitted.params,
+        "cfg": cfg,
         "runtime_s": round(runtime, 2),
         "peak_gpu_gib": peak_gpu_gib(),
         "slurm_job_id": os.environ.get("SLURM_JOB_ID", ""),
@@ -165,6 +170,8 @@ def main(argv=None) -> dict:
         "git_commit": git_commit(),
     }
     write_json(args.out, result)
+    # Per-quote test scores, in test-row order, for paired bootstrap intervals between models.
+    np.save(args.out.with_suffix(".scores.npy"), prob.astype(np.float32))
     t = result["test"]
     print(f"test capture={t['capture']:.4f} ({t['capture_of_ceiling']:.1%} of ceiling) "
           f"roc_auc={t['roc_auc']:.4f} | val_auc={result['val_auc']:.4f} trials={result['trials']} "

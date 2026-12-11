@@ -47,7 +47,7 @@ The main `gpu` partition (full A100s, L40s) does not accept the course QoS, so e
 | `env_check.sbatch` | `course_gpu` | 15-minute GPU smoke test: `nvidia-smi`, PyTorch CUDA build, GPU memory, a matmul |
 | `sweep.sbatch <model>` | `course_gpu` | 12-task array, one task per (training size, seed) pair: MLP, FT-Transformer, TabPFN, transductive transformer |
 | `sweep_cpu.sbatch <model>` | `course` | The same 12 tasks on 8 CPUs: logistic regression, XGBoost |
-| `replicate.sbatch <model>` | `course_gpu` | 3-task array, full training window, seeds 0-2, 12-hour limit: MLP, FT-Transformer |
+| `replicate.sbatch <model>` | `course_gpu` | 3-task array, full training window, seeds 0-2, 24-hour limit: MLP, FT-Transformer |
 | `replicate_cpu.sbatch <model>` | `course` | The same on 16 CPUs: XGBoost, logistic regression |
 
 Sweep tasks 0-2 are 500 training rows (seeds 0-2), 3-5 are 2,000, 6-8 are 10,000 and 9-11 are 50,000. Each task runs `python -m leadrank.run` and writes `experiments/results/<model>/n<size>_s<seed>.json` (replication: `full_s<seed>.json`).

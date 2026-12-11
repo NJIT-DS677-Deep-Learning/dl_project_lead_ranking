@@ -73,7 +73,10 @@ def test_run_writes_the_contract_json(stand_ins, tmp_path):
     assert 0.5 < result["test"]["roc_auc"] <= 1 and result["val_auc"] == 0.75
     for key in ("runtime_s", "slurm_job_id", "host", "git_commit"):
         assert key in result
+    assert result["cfg"] == {"n_trials": 7}
     assert not list(out.parent.glob("*.tmp"))
+    scores = np.load(out.with_suffix(".scores.npy"))  # per-quote test scores, test-row order
+    assert scores.dtype == np.float32 and scores.shape == (100,)
 
 
 def test_full_uses_the_whole_training_window(stand_ins, tmp_path):
@@ -83,6 +86,16 @@ def test_full_uses_the_whole_training_window(stand_ins, tmp_path):
     result = json.loads(out.read_text())
     assert result["full"] is True and result["n_train"] == 400
     assert stand_ins[0]["cfg"] == {}
+
+
+def test_full_block_applies_to_full_data_runs_only(stand_ins, tmp_path):
+    cfg = tmp_path / "config.yaml"
+    cfg.write_text("models:\n  logreg:\n    n_trials: 20\n    full:\n      params: {lr: 0.001}\n")
+    for n_train in ("100", "full"):
+        run.main(["--model", "logreg", "--n-train", n_train, "--seed", "0",
+                  "--out", str(tmp_path / "logreg" / f"{n_train}.json"), "--config", str(cfg)])
+    assert stand_ins[0]["cfg"] == {"n_trials": 20}
+    assert stand_ins[1]["cfg"] == {"n_trials": 20, "params": {"lr": 0.001}}
 
 
 def test_unregistered_model_stops_before_fitting(stand_ins, tmp_path):

@@ -46,10 +46,10 @@ def _lazy(module: str) -> Callable[..., Fitted]:
 # Registry names are also the --model values of `python -m leadrank.run`. None = not written yet.
 # Module names avoid `xgboost.py` / `tabpfn.py`, which would read like the libraries they wrap.
 REGISTRY: dict[str, Callable[..., Fitted] | None] = {
-    "logreg": None,  # Nikunj
+    "logreg": _lazy("logreg"),  # Nikunj
     "xgboost": _lazy("xgboost_model"),  # Irteza
-    "mlp": None,  # Nikunj
-    "ft_transformer": None,  # Nikunj
+    "mlp": _lazy("mlp"),  # Nikunj
+    "ft_transformer": _lazy("ft_transformer"),  # Nikunj
     "tabpfn": _lazy("tabpfn_model"),  # Irteza
     "transductive": _lazy("transductive"),  # Irteza
 }

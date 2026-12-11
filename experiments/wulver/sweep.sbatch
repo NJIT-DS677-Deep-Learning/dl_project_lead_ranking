@@ -26,6 +26,8 @@ N_TRAIN=${SIZES[$((SLURM_ARRAY_TASK_ID / ${#SEEDS[@]}))]}
 SEED=${SEEDS[$((SLURM_ARRAY_TASK_ID % ${#SEEDS[@]}))]}
 
 echo "model=$MODEL n_train=$N_TRAIN seed=$SEED host=$(hostname) started: $(date)"
+# #!/bin/bash -l reads ~/.bash_profile, and a cd there would move the job out of the repo.
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
 source .venv/bin/activate
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
