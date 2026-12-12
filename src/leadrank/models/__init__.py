@@ -47,9 +47,9 @@ def _lazy(module: str) -> Callable[..., Fitted]:
 # Module names avoid `xgboost.py` / `tabpfn.py`, which would read like the libraries they wrap.
 REGISTRY: dict[str, Callable[..., Fitted] | None] = {
     "logreg": _lazy("logreg"),  # Nikunj
-    "xgboost": None,  # Irteza (#4)
+    "xgboost": _lazy("xgboost_model"),  # Irteza
     "mlp": _lazy("mlp"),  # Nikunj
     "ft_transformer": _lazy("ft_transformer"),  # Nikunj
-    "tabpfn": None,  # Irteza (#4)
-    "transductive": None,  # Irteza (#4)
+    "tabpfn": _lazy("tabpfn_model"),  # Irteza
+    "transductive": _lazy("transductive"),  # Irteza
 }
