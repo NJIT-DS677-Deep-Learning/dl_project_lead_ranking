@@ -1,0 +1,27 @@
+{
+  "model": "logreg",
+  "n_train": 50000,
+  "full": false,
+  "seed": 2,
+  "test": {
+    "capture": 0.49332909783989837,
+    "capture_of_ceiling": 0.9527607361963191,
+    "roc_auc": 0.9296054757227166,
+    "log_loss": 0.2440444603800162
+  },
+  "val_auc": 0.9320384924860087,
+  "trials": 10,
+  "params": {
+    "C": 0.01,
+    "max_iter": 1000
+  },
+  "cfg": {
+    "n_trials": 10
+  },
+  "runtime_s": 113.31,
+  "peak_gpu_gib": null,
+  "slurm_job_id": "1771358",
+  "slurm_array_task_id": "11",
+  "host": "n0804",
+  "git_commit": "3ee15aa19d5a43f4b1f6dbc6d052ddef3e0443f9"
+}

@@ -1,0 +1,40 @@
+{
+  "model": "mlp",
+  "n_train": 224320,
+  "full": true,
+  "seed": 2,
+  "test": {
+    "capture": 0.5136594663278272,
+    "capture_of_ceiling": 0.9920245398773007,
+    "roc_auc": 0.9496561895307766,
+    "log_loss": 0.20439099061997903
+  },
+  "val_auc": 0.9492619349845699,
+  "trials": 1,
+  "params": {
+    "n_blocks": 1,
+    "d_block": 512,
+    "dropout": 0.6781613841554205,
+    "lr": 1.953619219179762e-05,
+    "weight_decay": 2.7471120313639337e-06,
+    "batch_size": 1024,
+    "best_epoch": 277,
+    "fixed": true
+  },
+  "cfg": {
+    "n_trials": 20,
+    "params": {
+      "n_blocks": 1,
+      "d_block": 512,
+      "dropout": 0.6781613841554205,
+      "lr": 1.953619219179762e-05,
+      "weight_decay": 2.7471120313639337e-06
+    }
+  },
+  "runtime_s": 116.75,
+  "peak_gpu_gib": 0.464,
+  "slurm_job_id": "1771361",
+  "slurm_array_task_id": "2",
+  "host": "n0807",
+  "git_commit": "3ee15aa19d5a43f4b1f6dbc6d052ddef3e0443f9"
+}

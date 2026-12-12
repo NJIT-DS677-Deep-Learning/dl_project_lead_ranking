@@ -1,0 +1,16 @@
+model=logreg n_train=500 seed=0 host=n0803 started: Fri Dec 11 12:29:24 PM EST 2026
+model=logreg n_train=500 seed=0 out=experiments/results/logreg/n500_s0.json
+rows: train=500 val=20138 test=16295 | cfg={'n_trials': 10}
+logreg: 409 encoded features, 10 values of C
+  C=1.00e-04 val_auc=0.7199 converged=True (0.2s)
+  C=4.64e-04 val_auc=0.7404 converged=True (0.1s)
+  C=2.15e-03 val_auc=0.7767 converged=True (0.1s)
+  C=1.00e-02 val_auc=0.8132 converged=True (0.1s)
+  C=4.64e-02 val_auc=0.8323 converged=True (0.1s)
+  C=2.15e-01 val_auc=0.8329 converged=True (0.2s)
+  C=1.00e+00 val_auc=0.8258 converged=True (0.2s)
+  C=4.64e+00 val_auc=0.8173 converged=True (0.2s)
+  C=2.15e+01 val_auc=0.8108 converged=True (0.2s)
+  C=1.00e+02 val_auc=0.8063 converged=True (0.2s)
+test capture=0.3269 (63.1% of ceiling) roc_auc=0.8346 | val_auc=0.8329 trials=10 runtime=4s -> experiments/results/logreg/n500_s0.json
+finished: Fri Dec 11 12:29:54 PM EST 2026

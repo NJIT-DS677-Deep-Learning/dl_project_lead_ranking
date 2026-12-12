@@ -1,0 +1,22 @@
+model=ft_transformer n_train=full seed=1 host=n0807 started: Fri Dec 11 12:59:52 PM EST 2026
+model=ft_transformer n_train=full seed=1 out=experiments/results/ft_transformer/full_s1.json
+rows: train=224320 val=20138 test=16295 | cfg={'n_trials': 10, 'params': {'n_blocks': 3, 'd_block': 128, 'attention_dropout': 0.11777636977924688, 'ffn_dropout': 0.09585861179736897, 'lr': 3.405284535814795e-05, 'weight_decay': 0.00013289855371901834}}
+ft_transformer: 276 continuous + 23 categorical tokens, batch 1024, device cuda, fixed configuration
+    epoch 1: val_auc=0.7954 best=0.7954@1 (47s)
+    epoch 10: val_auc=0.9470 best=0.9470@10 (470s)
+    epoch 20: val_auc=0.9499 best=0.9499@20 (938s)
+    epoch 30: val_auc=0.9521 best=0.9521@30 (1407s)
+    epoch 40: val_auc=0.9548 best=0.9548@40 (1876s)
+    epoch 50: val_auc=0.9557 best=0.9557@48 (2345s)
+    epoch 60: val_auc=0.9560 best=0.9564@57 (2813s)
+    epoch 70: val_auc=0.9570 best=0.9571@69 (3282s)
+    epoch 80: val_auc=0.9569 best=0.9574@77 (3751s)
+    epoch 90: val_auc=0.9579 best=0.9580@88 (4219s)
+    epoch 100: val_auc=0.9584 best=0.9584@100 (4688s)
+    epoch 110: val_auc=0.9582 best=0.9584@106 (5157s)
+    epoch 120: val_auc=0.9576 best=0.9587@116 (5626s)
+    epoch 130: val_auc=0.9579 best=0.9587@124 (6094s)
+    epoch 140: val_auc=0.9579 best=0.9587@124 (6561s)
+  trial 0: val_auc=0.9587 best_epoch=124/140 (6563s) {'n_blocks': 3, 'd_block': 128, 'attention_dropout': 0.11777636977924688, 'ffn_dropout': 0.09585861179736897, 'lr': 3.405284535814795e-05, 'weight_decay': 0.00013289855371901834}
+test capture=0.5162 (99.7% of ceiling) roc_auc=0.9636 | val_auc=0.9587 trials=1 runtime=6587s -> experiments/results/ft_transformer/full_s1.json
+finished: Fri Dec 11 02:49:46 PM EST 2026

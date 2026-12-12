@@ -119,6 +119,15 @@ def to_json(obj):
     raise TypeError(f"not JSON serializable: {type(obj).__name__}")
 
 
+def write_scores(path: Path, prob: np.ndarray) -> None:
+    """Per-quote test scores (float32, test-row order) for paired bootstrap intervals; atomic like the JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        np.save(f, prob.astype(np.float32))
+    os.replace(tmp, path)
+
+
 def write_json(path: Path, result: dict) -> None:
     """Write to a temporary file first, so a killed job never leaves half a result."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -169,9 +178,9 @@ def main(argv=None) -> dict:
         "host": socket.gethostname(),
         "git_commit": git_commit(),
     }
+    # Scores first, then the JSON: a result file never exists without its scores.
+    write_scores(args.out.with_suffix(".scores.npy"), prob)
     write_json(args.out, result)
-    # Per-quote test scores, in test-row order, for paired bootstrap intervals between models.
-    np.save(args.out.with_suffix(".scores.npy"), prob.astype(np.float32))
     t = result["test"]
     print(f"test capture={t['capture']:.4f} ({t['capture_of_ceiling']:.1%} of ceiling) "
           f"roc_auc={t['roc_auc']:.4f} | val_auc={result['val_auc']:.4f} trials={result['trials']} "

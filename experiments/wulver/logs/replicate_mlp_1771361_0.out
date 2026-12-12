@@ -1,0 +1,7 @@
+model=mlp n_train=full seed=0 host=n0807 started: Fri Dec 11 12:35:43 PM EST 2026
+model=mlp n_train=full seed=0 out=experiments/results/mlp/full_s0.json
+rows: train=224320 val=20138 test=16295 | cfg={'n_trials': 20, 'params': {'n_blocks': 1, 'd_block': 512, 'dropout': 0.6781613841554205, 'lr': 1.953619219179762e-05, 'weight_decay': 2.7471120313639337e-06}}
+mlp: 417 input features, batch 1024, device cuda, fixed configuration
+  trial 0: val_auc=0.9495 best_epoch=288/304 (82s) {'n_blocks': 1, 'd_block': 512, 'dropout': 0.6781613841554205, 'lr': 1.953619219179762e-05, 'weight_decay': 2.7471120313639337e-06}
+test capture=0.5133 (99.1% of ceiling) roc_auc=0.9500 | val_auc=0.9495 trials=1 runtime=120s -> experiments/results/mlp/full_s0.json
+finished: Fri Dec 11 12:38:03 PM EST 2026
