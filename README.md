@@ -61,7 +61,7 @@ CNNs and RNNs are left out on purpose: table columns have no spatial order and a
 
 **Metrics:** top-10% buyer capture (primary), ROC AUC, log-loss. Capture is primary because models on
 Homesite all score near 0.95–0.96 ROC AUC, so AUC barely separates them, while capture is the number a
-sales team acts on. With a 19% conversion rate the best possible top-10% capture is about 0.53, so we
+sales team acts on. With 19.3% of test quotes converting, the best possible top-10% capture is 0.518, so we
 also report capture as a fraction of that ceiling ([`src/leadrank/metrics.py`](src/leadrank/metrics.py)).
 Results are reported as mean and spread across seeds.
 
@@ -92,10 +92,53 @@ We use [uv](https://docs.astral.sh/uv/) so laptops and Wulver run the same locke
 uv sync    # creates .venv from uv.lock (CPU PyTorch on Windows, CUDA PyTorch on Linux)
 ```
 
-**Wulver.** The course allocation runs GPU jobs only on 10 GB A100 slices (`course_gpu`, one per
-job). Setup, accounts and job scripts: [`experiments/wulver/README.md`](experiments/wulver/README.md).
+**1. Data.** Download `train.csv` from the Kaggle competition, after accepting its rules, into
+`data/raw/`. Then build the prepared table once:
 
-Training and evaluation commands arrive with the code in Milestone 3.
+```bash
+uv run python -m leadrank.data --data data/raw/train.csv
+```
+
+This writes `data/processed/homesite.parquet`, git-ignored like the raw data. It also checks that the
+split counts are exactly TabReD's: 224,320 / 20,138 / 16,295 quotes.
+
+**2. One run.** Pick a model (`logreg`, `xgboost`, `mlp`, `ft_transformer`, `tabpfn`, `transductive`),
+a training size (`500`, `2000`, `10000`, `50000` or `full`) and a seed:
+
+```bash
+uv run python -m leadrank.run --model xgboost --n-train 500 --seed 0 --out experiments/results/xgboost/n500_s0.json
+```
+
+Each run writes a result JSON (test metrics, chosen hyperparameters, all trials, runtime, git commit)
+and a `.scores.npy` file with the per-quote test scores. Trial budgets are in
+[`experiments/config.yaml`](experiments/config.yaml).
+
+**3. TabPFN weights.** TabPFN uses the `tabpfn` package's default checkpoint, which has a
+non-commercial licence. To download it:
+1. accept the licence at ux.priorlabs.ai;
+2. set `TABPFN_TOKEN` in your shell, never in the repository;
+3. set `TABPFN_MODEL_CACHE_DIR` to the folder that should hold the weights.
+
+**4. The full experiment on Wulver.** All results in this repository came from Wulver batch jobs. The
+course allocation runs GPU jobs only on 10 GB A100 slices (`course_gpu`, one per job). Setup and the job
+scripts are in [`experiments/wulver/README.md`](experiments/wulver/README.md):
+- each model's sweep is a 12-task array, 4 sizes × 3 seeds;
+- XGBoost, the MLP and the FT-Transformer also have a 3-seed full-data replication.
+
+Submit one task first (`--array=0`) and hold the rest behind it with `--dependency=afterok:<job id>`,
+so a bug costs one task rather than twelve.
+
+**5. Results, figures and the demo.**
+
+```bash
+uv run python -m leadrank.collect   # every result JSON -> experiments/results/summary.csv
+uv run python -m leadrank.plots     # report/figures/*.png and results_table.md
+uv run pytest                       # tests
+```
+
+[`demo/demo.ipynb`](demo/demo.ipynb) shows the main results from `summary.csv` without the data. If the
+data is present, it also shows the `Field7` shift between training and test months and a live 500-quote
+XGBoost run (TabPFN is optional).
 
 ## References
 
