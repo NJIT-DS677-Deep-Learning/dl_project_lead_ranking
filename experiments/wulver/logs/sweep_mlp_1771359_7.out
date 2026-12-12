@@ -1,0 +1,26 @@
+model=mlp n_train=10000 seed=1 host=n0802 started: Fri Dec 11 12:30:07 PM EST 2026
+model=mlp n_train=10000 seed=1 out=experiments/results/mlp/n10000_s1.json
+rows: train=10000 val=20138 test=16295 | cfg={'n_trials': 20}
+mlp: 416 input features, batch 625, device cuda, 20 trials
+  trial 0: val_auc=0.9177 best_epoch=746/762 (23s) {'n_blocks': 1, 'd_block': 256, 'dropout': 0.11006691811283478, 'lr': 1.5299498294312632e-05, 'weight_decay': 3.6206007257447394e-06}
+  trial 1: val_auc=0.9170 best_epoch=164/180 (8s) {'n_blocks': 3, 'd_block': 512, 'dropout': 0.5139146252975696, 'lr': 2.56392017331631e-05, 'weight_decay': 0.00043087600478391297}
+  trial 2: val_auc=0.9112 best_epoch=117/133 (5s) {'n_blocks': 2, 'd_block': 512, 'dropout': 0.10529020394642533, 'lr': 2.490020818620743e-05, 'weight_decay': 0.00025248390936171024}
+  trial 3: val_auc=0.9033 best_epoch=6/22 (6s) {'n_blocks': 3, 'd_block': 2048, 'dropout': 0.0, 'lr': 0.0006154791240242937, 'weight_decay': 1.7994203765849875e-06}
+  trial 4: val_auc=0.9114 best_epoch=12/28 (1s) {'n_blocks': 4, 'd_block': 128, 'dropout': 0.3158307187537891, 'lr': 0.0008237189558335285, 'weight_decay': 3.976453011700039e-05}
+  trial 5: val_auc=0.9088 best_epoch=48/64 (17s) {'n_blocks': 3, 'd_block': 2048, 'dropout': 0.0, 'lr': 1.0878688833867154e-05, 'weight_decay': 0.0001780053047046496}
+  trial 6: val_auc=0.9090 best_epoch=96/112 (6s) {'n_blocks': 2, 'd_block': 1024, 'dropout': 0.0, 'lr': 1.6086146261367402e-05, 'weight_decay': 2.206381353378884e-05}
+  trial 7: val_auc=0.9115 best_epoch=544/560 (16s) {'n_blocks': 2, 'd_block': 128, 'dropout': 0.0, 'lr': 1.0932863245635555e-05, 'weight_decay': 0.00010876936642969403}
+  trial 8: val_auc=0.9189 best_epoch=519/535 (16s) {'n_blocks': 2, 'd_block': 128, 'dropout': 0.4305882041190098, 'lr': 1.9654280496864598e-05, 'weight_decay': 5.8602563038043305e-05}
+  trial 9: val_auc=0.9092 best_epoch=25/41 (2s) {'n_blocks': 2, 'd_block': 1024, 'dropout': 0.0, 'lr': 6.735324727887574e-05, 'weight_decay': 1.4120834949706196e-06}
+  trial 10: val_auc=0.9156 best_epoch=100/116 (4s) {'n_blocks': 3, 'd_block': 128, 'dropout': 0.7407421363385613, 'lr': 0.00017297127600220352, 'weight_decay': 7.232875632937835e-06}
+  trial 11: val_auc=0.9174 best_epoch=544/560 (16s) {'n_blocks': 1, 'd_block': 256, 'dropout': 0.024599875896364753, 'lr': 2.1778469056246613e-05, 'weight_decay': 2.711117889184189e-06}
+  trial 12: val_auc=0.9187 best_epoch=225/241 (7s) {'n_blocks': 1, 'd_block': 512, 'dropout': 0.3360602127631128, 'lr': 5.0856406357134176e-05, 'weight_decay': 7.373543526054623e-05}
+  trial 13: val_auc=0.9154 best_epoch=154/170 (6s) {'n_blocks': 2, 'd_block': 512, 'dropout': 0.42146125519249555, 'lr': 3.1528229687210875e-05, 'weight_decay': 2.7989452051138163e-05}
+  trial 14: val_auc=0.9184 best_epoch=247/263 (8s) {'n_blocks': 1, 'd_block': 512, 'dropout': 0.2961541829802636, 'lr': 4.678081786197798e-05, 'weight_decay': 8.636487201610698e-05}
+  trial 15: val_auc=0.9216 best_epoch=112/128 (4s) {'n_blocks': 1, 'd_block': 256, 'dropout': 0.5707332824566433, 'lr': 0.0002119363242899551, 'weight_decay': 8.038286657020373e-05}
+  trial 16: val_auc=0.9239 best_epoch=99/115 (3s) {'n_blocks': 1, 'd_block': 128, 'dropout': 0.609611945745336, 'lr': 0.00035674122344997423, 'weight_decay': 0.0001125625895939813}
+  trial 17: val_auc=0.9235 best_epoch=227/243 (7s) {'n_blocks': 1, 'd_block': 128, 'dropout': 0.6586771630908842, 'lr': 0.00015086041710763115, 'weight_decay': 5.607266232187722e-05}
+  trial 18: val_auc=0.9235 best_epoch=425/441 (12s) {'n_blocks': 1, 'd_block': 128, 'dropout': 0.7262498843341088, 'lr': 8.31165103564328e-05, 'weight_decay': 0.00050371543257968}
+  trial 19: val_auc=0.9238 best_epoch=311/327 (9s) {'n_blocks': 1, 'd_block': 128, 'dropout': 0.6279400136981561, 'lr': 0.0001381758673520289, 'weight_decay': 2.143443000605024e-05}
+test capture=0.4975 (96.1% of ceiling) roc_auc=0.9309 | val_auc=0.9239 trials=20 runtime=180s -> experiments/results/mlp/n10000_s1.json
+finished: Fri Dec 11 12:33:09 PM EST 2026

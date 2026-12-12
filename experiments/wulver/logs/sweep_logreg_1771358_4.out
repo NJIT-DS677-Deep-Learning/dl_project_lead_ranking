@@ -1,0 +1,16 @@
+model=logreg n_train=2000 seed=1 host=n0803 started: Fri Dec 11 12:29:54 PM EST 2026
+model=logreg n_train=2000 seed=1 out=experiments/results/logreg/n2000_s1.json
+rows: train=2000 val=20138 test=16295 | cfg={'n_trials': 10}
+logreg: 409 encoded features, 10 values of C
+  C=1.00e-04 val_auc=0.7374 converged=True (0.5s)
+  C=4.64e-04 val_auc=0.7832 converged=True (0.8s)
+  C=2.15e-03 val_auc=0.8472 converged=True (1.4s)
+  C=1.00e-02 val_auc=0.8932 converged=True (2.6s)
+  C=4.64e-02 val_auc=0.9114 converged=True (3.7s)
+  C=2.15e-01 val_auc=0.9101 converged=True (7.6s)
+  C=1.00e+00 val_auc=0.8972 converged=True (13.0s)
+  C=4.64e+00 val_auc=0.8805 converged=True (11.8s)
+  C=2.15e+01 val_auc=0.8669 converged=True (15.6s)
+  C=1.00e+02 val_auc=0.8548 converged=True (27.2s)
+test capture=0.4428 (85.5% of ceiling) roc_auc=0.9107 | val_auc=0.9114 trials=10 runtime=85s -> experiments/results/logreg/n2000_s1.json
+finished: Fri Dec 11 12:31:23 PM EST 2026

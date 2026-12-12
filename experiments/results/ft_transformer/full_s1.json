@@ -1,0 +1,47 @@
+{
+  "model": "ft_transformer",
+  "n_train": 224320,
+  "full": true,
+  "seed": 1,
+  "test": {
+    "capture": 0.5162007623888183,
+    "capture_of_ceiling": 0.9969325153374233,
+    "roc_auc": 0.963606811802307,
+    "log_loss": 0.17766838192157167
+  },
+  "val_auc": 0.9587156061709845,
+  "trials": 1,
+  "params": {
+    "n_blocks": 3,
+    "d_block": 128,
+    "attention_dropout": 0.11777636977924688,
+    "ffn_dropout": 0.09585861179736897,
+    "lr": 3.405284535814795e-05,
+    "weight_decay": 0.00013289855371901834,
+    "attention_n_heads": 8,
+    "ffn_d_hidden_multiplier": 2.0,
+    "ffn_activation": "ReLU",
+    "residual_dropout": 0.0,
+    "batch_size": 1024,
+    "best_epoch": 124,
+    "train_chunk": null,
+    "fixed": true
+  },
+  "cfg": {
+    "n_trials": 10,
+    "params": {
+      "n_blocks": 3,
+      "d_block": 128,
+      "attention_dropout": 0.11777636977924688,
+      "ffn_dropout": 0.09585861179736897,
+      "lr": 3.405284535814795e-05,
+      "weight_decay": 0.00013289855371901834
+    }
+  },
+  "runtime_s": 6587.32,
+  "peak_gpu_gib": 5.582,
+  "slurm_job_id": "1771453",
+  "slurm_array_task_id": "1",
+  "host": "n0807",
+  "git_commit": "3ee15aa19d5a43f4b1f6dbc6d052ddef3e0443f9"
+}

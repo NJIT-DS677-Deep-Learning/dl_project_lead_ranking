@@ -1,0 +1,39 @@
+{
+  "model": "ft_transformer",
+  "n_train": 10000,
+  "full": false,
+  "seed": 1,
+  "test": {
+    "capture": 0.5047649301143583,
+    "capture_of_ceiling": 0.9748466257668712,
+    "roc_auc": 0.9486504813278915,
+    "log_loss": 0.21854041529730764
+  },
+  "val_auc": 0.9413210252717391,
+  "trials": 10,
+  "params": {
+    "n_blocks": 4,
+    "d_block": 256,
+    "attention_dropout": 0.042522105684888956,
+    "ffn_dropout": 0.01952739161644118,
+    "lr": 2.186053765545966e-05,
+    "weight_decay": 0.0004309506204261082,
+    "attention_n_heads": 8,
+    "ffn_d_hidden_multiplier": 2.0,
+    "ffn_activation": "ReLU",
+    "residual_dropout": 0.0,
+    "batch_size": 625,
+    "best_epoch": 59,
+    "train_chunk": null,
+    "fixed": false
+  },
+  "cfg": {
+    "n_trials": 10
+  },
+  "runtime_s": 5170.55,
+  "peak_gpu_gib": 8.242,
+  "slurm_job_id": "1771448",
+  "slurm_array_task_id": "7",
+  "host": "n0802",
+  "git_commit": "3ee15aa19d5a43f4b1f6dbc6d052ddef3e0443f9"
+}
