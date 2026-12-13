@@ -13,11 +13,11 @@ The claim: with 2,000 or fewer labelled quotes, TabPFN captures more converting 
 | 2,000 | TabPFN 0.504 ± 0.001, XGBoost 0.508 ± 0.002 | 0 of 3 | **Does not hold** |
 
 - **At 2,000 quotes the claim does not hold.** XGBoost captures more converters on every seed, by
-  0.001 to 0.007. The gap is small, about 13 of the 3,148 test-month buyers, but it runs against the
+  0.001 to 0.007. The mean gap is small, 0.003 or about 11 of the 3,148 test-month buyers, but it runs against the
   claim every time.
 - **At 500 quotes TabPFN is ahead on every seed, but that is not enough to call the claim shown.**
   - Three wins out of three has a one-sided sign-test p-value of 0.125.
-  - The average gap, 0.009 (about 28 buyers), is smaller than the spread across seeds (sd 0.021 to
+  - The mean seed-by-seed gap, 0.008 (about 27 buyers), is smaller than the spread across seeds (sd 0.021 to
     0.028).
 - **So the claim as stated is not supported.** **[decide]** Whether to say "not supported" or
   "supported only directionally at 500".
