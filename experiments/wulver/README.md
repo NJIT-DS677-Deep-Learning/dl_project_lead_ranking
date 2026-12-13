@@ -2,14 +2,14 @@
 
 Batch jobs for the replication anchor (component C) and the training-size sweep (component D). Submit every job from the repo root through `submit.sh`, which adds your course account (`2026-fall-ds-677-ikoutis-<UCID>`). Logs land in `logs/` and are committed with the scripts.
 
-Wulver docs: [access](https://hpc.njit.edu/clusters/cluster_access/) Â· [course jobs](https://hpc.njit.edu/Courses/course-job-submission/) Â· [batch jobs](https://hpc.njit.edu/Running_jobs/batch-jobs/)
+Wulver docs: [access](https://hpc.njit.edu/clusters/cluster_access/) · [course jobs](https://hpc.njit.edu/Courses/course-job-submission/) · [batch jobs](https://hpc.njit.edu/Running_jobs/batch-jobs/)
 
 ## What the course allocation gives us
 
 | | |
 |---|---|
 | Account | `2026-fall-ds-677-ikoutis-<UCID>`, one per student |
-| Partitions | `course_gpu` (3 nodes, 8 Ã— A100 10 GB MIG slices each), `course` (CPU) |
+| Partitions | `course_gpu` (3 nodes, 8 × A100 10 GB MIG slices each), `course` (CPU) |
 | QoS | `course`: at most 1 GPU and 128 CPUs per job, 3-day walltime |
 | Memory | up to 4 GB per CPU on `course_gpu` |
 | Storage | `/course/2026/fall/ds/677/ikoutis/<UCID>/` (private to you) |

@@ -87,8 +87,8 @@ months, chooses its settings by validation ROC AUC, and never sees the test mont
 
 ### Reproducibility
 
-Every result file records the model, size, seed, chosen hyperparameters, validation ROC AUC, all trials,
-runtime, Slurm job ID, host and git commit. Each run also saves per-quote test scores (except the
+Every result file records the model, size, seed, chosen hyperparameters, validation ROC AUC, the number
+of configurations tried, runtime, Slurm job ID, host and git commit. Each run also saves per-quote test scores (except the
 TabPFN, XGBoost and transductive sweeps, which ran before score saving was added). All jobs ran on
 NJIT's Wulver cluster through the scripts in `experiments/wulver/`. Package versions are pinned in
 `uv.lock`.
