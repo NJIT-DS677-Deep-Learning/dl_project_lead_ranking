@@ -66,3 +66,18 @@ def test_transductive():
 def test_tabpfn():
     pytest.importorskip("tabpfn")
     check(REGISTRY["tabpfn"](TRAIN, VAL, SPEC, 0, {}), "tabpfn")
+
+
+def test_xgboost_cv_never_reads_validation_labels():
+    """xgboost_cv chooses by CV inside the training quotes: shuffling the val labels can't change it."""
+    pytest.importorskip("xgboost")
+    cfg = {"n_trials": 2, "folds": 3, "max_trees": 200, "early_stopping": 20}
+    fitted = REGISTRY["xgboost_cv"](TRAIN, VAL, SPEC, 0, cfg)
+    check(fitted, "xgboost_cv")
+    assert len(fitted.trials) == 2 and len(fitted.trials[0]["fold_aucs"]) == 3
+    assert {"cv_auc", "n_estimators", "folds"} <= set(fitted.params)
+    shuffled = VAL.copy()
+    shuffled[LABEL] = np.random.default_rng(9).permutation(shuffled[LABEL].to_numpy())
+    again = REGISTRY["xgboost_cv"](TRAIN, shuffled, SPEC, 0, cfg)
+    assert {k: again.params[k] for k in again.params} == fitted.params
+    assert np.array_equal(again.predict(TEST), fitted.predict(TEST))

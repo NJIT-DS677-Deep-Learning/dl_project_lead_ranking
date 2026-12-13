@@ -98,7 +98,7 @@ def test_cache_round_trip(tmp_path, monkeypatch):
 
 
 def test_model_interface():
-    assert set(REGISTRY) == {"logreg", "xgboost", "mlp", "ft_transformer", "tabpfn", "transductive"}
+    assert set(REGISTRY) == {"logreg", "xgboost", "xgboost_cv", "mlp", "ft_transformer", "tabpfn", "transductive"}
     f = Fitted(name="x", params={}, val_auc=0.5, trials=1, predict=lambda df: np.zeros(len(df)))
     assert f.predict(pd.DataFrame({"a": [1, 2]})).shape == (2,)
 

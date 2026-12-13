@@ -26,7 +26,7 @@ import yaml
 
 from leadrank.metrics import evaluate
 
-MODELS = ("logreg", "xgboost", "mlp", "ft_transformer", "tabpfn", "transductive")
+MODELS = ("logreg", "xgboost", "xgboost_cv", "mlp", "ft_transformer", "tabpfn", "transductive")
 TARGET = "QuoteConversion_Flag"  # Kaggle's label column, kept as is by leadrank.data
 CONFIG = Path("experiments/config.yaml")
 
