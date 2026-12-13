@@ -11,6 +11,9 @@ models:
     n_trials: 10  # values of C on a log grid from 1e-4 to 100
   xgboost:
     n_trials: 30
+  xgboost_cv:  # follow-up claim test (issue #10): same search, chosen by CV inside the training quotes
+    n_trials: 30
+    folds: 5
   mlp:
     n_trials: 20  # TabReD ran 100; noted in section C
     # Full-data replication (component C): TabReD's tuned Homesite configuration, trained as is

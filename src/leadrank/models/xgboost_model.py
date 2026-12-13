@@ -7,6 +7,9 @@ min_child_weight capped by training size so 500-row trees can still split.
 
 cfg keys (experiments/config.yaml, models.xgboost): n_trials (30), device ("cpu"; "cuda" on a GPU job),
 max_trees (5000), early_stopping (200).
+
+`fit_cv` (registry name `xgboost_cv`) runs the same search but chooses by cross-validation inside the
+training quotes, never reading the validation months' labels (issue #10).
 """
 from __future__ import annotations
 
@@ -108,4 +111,79 @@ def fit(train, val, spec, seed, cfg):
         val_auc=auc,
         trials=trials,
         predict=lambda df: model.predict_proba(as_frame(df, spec, book))[:, 1],
+    )
+
+
+CV_DEFAULTS = DEFAULTS | {"folds": 5}
+
+
+def fit_cv(train, val, spec, seed, cfg):
+    """XGBoost tuned on the training quotes alone (registry name `xgboost_cv`, issue #10).
+
+    A business with 500 labelled quotes has no 20,000 labelled validation quotes, so this version never
+    learns from the validation months' labels. The search is the one in `fit`: the same `n_trials`
+    configurations from `sample_params`, drawn from the same seed stream, with the same min_child_weight
+    cap. Only the selection changes:
+    - each configuration is scored by stratified k-fold cross-validation inside the training quotes,
+      with early stopping in each fold on that fold's held-out part;
+    - the best mean fold ROC AUC wins;
+    - the model is refit on all training quotes with the mean best tree count across folds.
+    Validation labels are read once, after the model is final, only to report val_auc.
+
+    cfg keys (experiments/config.yaml, models.xgboost_cv): those of `fit`, plus folds (5).
+    """
+    import xgboost as xgb
+    from sklearn.model_selection import StratifiedKFold
+
+    from leadrank.models import Fitted
+
+    cfg = CV_DEFAULTS | dict(cfg)
+    n_jobs = int(os.environ.get("SLURM_CPUS_PER_TASK", 0)) or None
+    book = codebook([train, val], spec.categorical)  # category codes from features only, as in fit
+    xt, yt = as_frame(train, spec, book), train[LABEL].to_numpy()
+    folds = list(StratifiedKFold(n_splits=int(cfg["folds"]), shuffle=True, random_state=seed).split(xt, yt))
+    rng = np.random.default_rng([seed, 1])  # fit's stream, so both versions try the same configurations
+    print(f"xgboost_cv: {len(train)} rows, {int(cfg['n_trials'])} trials x {len(folds)} folds, "
+          f"device={cfg['device']}, n_jobs={n_jobs}", flush=True)
+
+    def booster(params: dict[str, Any], n_trees: int, early_stopping: int | None):
+        return xgb.XGBClassifier(
+            **params, n_estimators=n_trees, early_stopping_rounds=early_stopping, eval_metric="logloss",
+            tree_method="hist", device=cfg["device"], enable_categorical=True, max_cat_to_onehot=1,
+            n_jobs=n_jobs, random_state=seed,
+        )
+
+    trials, best, best_params = [], None, None
+    for t in range(int(cfg["n_trials"])):
+        params = sample_params(rng, len(train))
+        start = time.perf_counter()
+        aucs, trees = [], []
+        for fit_rows, held_out in folds:
+            model = booster(params, int(cfg["max_trees"]), int(cfg["early_stopping"])).fit(
+                xt.iloc[fit_rows], yt[fit_rows], eval_set=[(xt.iloc[held_out], yt[held_out])], verbose=False)
+            aucs.append(float(roc_auc_score(yt[held_out], model.predict_proba(xt.iloc[held_out])[:, 1])))
+            trees.append(int(model.best_iteration) + 1)
+        record = params | {"cv_auc": float(np.mean(aucs)), "fold_aucs": aucs, "fold_trees": trees}
+        trials.append(record)
+        print(f"  trial {t}: cv_auc={record['cv_auc']:.4f} trees/fold={trees} "
+              f"({time.perf_counter() - start:.0f}s) {params}", flush=True)
+        if best is None or record["cv_auc"] > best["cv_auc"]:
+            best, best_params = record, params
+
+    params = best_params
+    n_trees = max(1, round(float(np.mean(best["fold_trees"]))))
+    model = booster(params, n_trees, None).fit(xt, yt, verbose=False)
+
+    def predict(df: pd.DataFrame) -> np.ndarray:
+        return model.predict_proba(as_frame(df, spec, book))[:, 1]
+
+    val_auc = float(roc_auc_score(val[LABEL].to_numpy(), predict(val)))  # reported only, never used to choose
+    print(f"  chosen: cv_auc={best['cv_auc']:.4f}, refit on all {len(train)} rows with {n_trees} trees, "
+          f"val_auc={val_auc:.4f} (reported only)", flush=True)
+    return Fitted(
+        name="xgboost_cv",
+        params=params | {"cv_auc": best["cv_auc"], "n_estimators": n_trees, "folds": len(folds)},
+        val_auc=val_auc,
+        trials=trials,
+        predict=predict,
     )

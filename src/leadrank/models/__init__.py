@@ -33,13 +33,13 @@ class Fitted:
     predict: Callable[[pd.DataFrame], np.ndarray] = field(repr=False)  # conversion probability per row
 
 
-def _lazy(module: str) -> Callable[..., Fitted]:
-    """`fit` from leadrank.models.<module>, imported on first call."""
+def _lazy(module: str, function: str = "fit") -> Callable[..., Fitted]:
+    """`function` (default `fit`) from leadrank.models.<module>, imported on first call."""
 
     def fit(train, val, spec, seed, cfg):
-        return importlib.import_module(f"leadrank.models.{module}").fit(train, val, spec, seed, cfg)
+        return getattr(importlib.import_module(f"leadrank.models.{module}"), function)(train, val, spec, seed, cfg)
 
-    fit.__qualname__ = f"{module}.fit"
+    fit.__qualname__ = f"{module}.{function}"
     return fit
 
 
@@ -48,6 +48,7 @@ def _lazy(module: str) -> Callable[..., Fitted]:
 REGISTRY: dict[str, Callable[..., Fitted] | None] = {
     "logreg": _lazy("logreg"),  # Nikunj
     "xgboost": _lazy("xgboost_model"),  # Irteza
+    "xgboost_cv": _lazy("xgboost_model", "fit_cv"),  # issue #10: tuned without validation labels
     "mlp": _lazy("mlp"),  # Nikunj
     "ft_transformer": _lazy("ft_transformer"),  # Nikunj
     "tabpfn": _lazy("tabpfn_model"),  # Irteza
