@@ -5,6 +5,38 @@ The plan itself is in [WORK_PLAN.md](WORK_PLAN.md).
 
 ---
 
+## Sat Dec 12 — report sections A and B, demo notebook, README "How to run" (Irteza)
+
+**Branch:** `feat/report-a-b`. #5 (Nikunj's results and plots) was reviewed and merged first, so every
+PR is now on main.
+
+### Built
+
+| File | What it is |
+|---|---|
+| `report/sections/A.md` | The problem, data and TabReD split, TabPFN, the claim and how it is tested. Covers TabPFN-3.5; the description follows the TabPFN v2 paper |
+| `report/sections/B.md` | Tuned XGBoost and its search space, the other five models and their budgets, and a fairness section |
+| `demo/demo.ipynb` | Results from `summary.csv` (no data needed), the seed-by-seed claim table, the figures, the `Field7` shift and a live 500-quote XGBoost run. Saved with outputs |
+| `README.md` | "How to run" filled in: data, one run, TabPFN weights, Wulver, collect/plots/tests. The capture ceiling corrected from "about 0.53" to 0.518 |
+
+### Checked
+
+- Every code cell of the demo ran from `demo/` on the laptop with the data present (Python 3.12,
+  `uv sync --frozen`):
+  - 81 runs loaded;
+  - the paired table matches the Dec 11 entry;
+  - `Field7 = 2` is 0.05% of training, 0.14% of validation and 20.96% of test;
+  - the live 5-trial XGBoost at 500 rows scored capture 0.445 and ROC AUC 0.914.
+- The numbers in A and B were checked against the data and the code.
+
+### For section E (call)
+
+- **Validation data:** B's fairness section notes that XGBoost and the neural models use the 20,138
+  labelled validation quotes for early stopping and model selection, which a business with 500 labelled
+  quotes would not have. The bias runs against the claim. Decide how E frames it.
+
+---
+
 ## Fri Dec 11 — XGBoost, TabPFN and transductive sweeps finished on Wulver (Irteza)
 
 **Branch:** `feat/irteza-models`. Results are in `experiments/results/<model>/` and

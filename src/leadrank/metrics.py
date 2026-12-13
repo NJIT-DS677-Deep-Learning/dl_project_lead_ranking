@@ -27,7 +27,7 @@ def top_k_capture(y_true, y_score, frac=0.10):
 
 
 def capture_ceiling(y_true, frac=0.10):
-    """Best achievable top-k capture: about 0.53 at frac=0.10 with 19% positives."""
+    """Best achievable top-k capture: min(k, positives) / positives (0.518 on the test months)."""
     y_true = np.asarray(y_true, dtype=float)
     k = int(np.ceil(frac * len(y_true)))
     return min(k, y_true.sum()) / y_true.sum()
