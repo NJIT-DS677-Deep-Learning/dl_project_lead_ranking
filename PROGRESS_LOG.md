@@ -5,6 +5,54 @@ The plan itself is in [WORK_PLAN.md](WORK_PLAN.md).
 
 ---
 
+## Sun Dec 13 — follow-up claim test: design, fixed before any run (Nikunj)
+
+**Issue:** #10. **Branch:** `feat/claim-check`. This entry is committed before any Wulver job of the test,
+so the design and the pass rule are on record before the results exist.
+
+### Why
+
+In the sweep, XGBoost chose its settings and stopped early on 20,138 labelled validation quotes that
+TabPFN never used. A business with 500 labelled quotes wouldn't have them. Three seeds also can't give
+a significant result (3 of 3 wins is a one-sided sign-test p of 0.125).
+
+### Design
+
+| | Setup |
+|---|---|
+| Labelled data | 500 or 2,000 quotes from `data.training_subset(df, n, seed)`; seeds 0–2 are the sweep's rows |
+| TabPFN | Unchanged: all 500 or 2,000 quotes as context, no tuning |
+| `xgboost_cv` (new) | The 30 configurations of `xgboost` (same sampler, seed stream and `min_child_weight` cap). Each is scored by stratified 5-fold CV inside the training quotes, with early stopping in each fold on its held-out part. The best mean fold ROC AUC wins, then a refit on all training quotes with the mean best tree count. Validation labels are read only to report `val_auc` |
+| `xgboost` | The original protocol, unchanged |
+| Seeds | 0–9 |
+| Primary metric | Top-10% capture on the test months; ROC AUC exploratory |
+| **Pass rule** | At each size, the claim holds if the mean TabPFN − `xgboost_cv` capture difference is > 0 **and** its 95% bootstrap interval excludes 0. The bootstrap resamples seeds and, within each, test quotes (2,000 resamples, the same quotes for both models in a seed). TabPFN − `xgboost` is reported the same way, with a one-sided sign test over the 10 seeds |
+
+This test was designed after seeing the sweep, so section E reports it as a **follow-up experiment**,
+next to (not instead of) the verdict on the claim as fixed in advance.
+
+### Built
+
+| File | What it does |
+|---|---|
+| `src/leadrank/models/xgboost_model.py` | `fit_cv`, registered as `xgboost_cv` (`_lazy` now takes a function name) |
+| `experiments/config.yaml` | `xgboost_cv: {n_trials: 30, folds: 5}` |
+| `experiments/wulver/claim_check.sbatch`, `claim_check_cpu.sbatch` | 20-task arrays (2 sizes × 10 seeds) writing to `experiments/results_claimcheck/` |
+| `src/leadrank/claim_check.py` | Per-seed differences, the bootstrap intervals, sign tests and a verdict per size; writes `report/figures/claim_check.png` and `claim_check.md` |
+
+### Checked
+
+- **Tests:** `tests/test_claim_check.py` and the new `xgboost_cv` test, with the data, runner and
+  Irteza's model tests: 25 passed, 1 skipped (TabPFN weights).
+  - The weighted capture and ROC AUC used by the bootstrap equal `metrics.top_k_capture` and
+    `roc_auc_score` exactly, ties included, for unit weights and for an explicit resample.
+  - `xgboost_cv`'s settings and test predictions are identical when the validation labels are
+    shuffled, so it never reads them.
+- **Real data, laptop:** `xgboost_cv` at 500 quotes, seed 0, ran end to end through the runner with 3
+  configurations × 5 folds.
+
+---
+
 ## Sat Dec 12 — report sections A and B, demo notebook, README "How to run" (Irteza)
 
 **Branch:** `feat/report-a-b`. #5 (Nikunj's results and plots) was reviewed and merged first, so every
