@@ -1,0 +1,32 @@
+{
+  "model": "xgboost",
+  "n_train": 500,
+  "full": false,
+  "seed": 8,
+  "test": {
+    "capture": 0.46283354510800506,
+    "capture_of_ceiling": 0.8938650306748466,
+    "roc_auc": 0.9252487921498365,
+    "log_loss": 0.26298142987192474
+  },
+  "val_auc": 0.920610377393012,
+  "trials": 30,
+  "params": {
+    "max_depth": 9,
+    "learning_rate": 0.013999263683814695,
+    "subsample": 0.7219464133656521,
+    "colsample_bytree": 0.8759289808919588,
+    "min_child_weight": 1.1312795033245133,
+    "reg_lambda": 0.21664161878485858,
+    "best_iteration": 270
+  },
+  "cfg": {
+    "n_trials": 30
+  },
+  "runtime_s": 538.28,
+  "peak_gpu_gib": null,
+  "slurm_job_id": "1777686",
+  "slurm_array_task_id": "8",
+  "host": "n0804",
+  "git_commit": "0e29658b63c92b1e0f387c26f7817241abd45fd8"
+}
