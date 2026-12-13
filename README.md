@@ -109,7 +109,8 @@ a training size (`500`, `2000`, `10000`, `50000` or `full`) and a seed:
 uv run python -m leadrank.run --model xgboost --n-train 500 --seed 0 --out experiments/results/xgboost/n500_s0.json
 ```
 
-Each run writes a result JSON (test metrics, chosen hyperparameters, all trials, runtime, git commit)
+Each run writes a result JSON (test metrics, chosen hyperparameters, number of configurations tried,
+runtime, git commit)
 and a `.scores.npy` file with the per-quote test scores. Trial budgets are in
 [`experiments/config.yaml`](experiments/config.yaml).
 
