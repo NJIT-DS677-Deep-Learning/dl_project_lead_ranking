@@ -1,6 +1,6 @@
-# A. Model and claim
+## A. Model and claim
 
-## The problem
+### The problem
 
 Businesses that sell through quotes, such as insurers, roofers and mortgage brokers, collect many
 people who ask for a price and never buy. A sales team that calls the most likely buyers first wins
@@ -9,7 +9,7 @@ converting**. The difficulty for a small business is data. It has a few hundred 
 quotes with a known outcome, not the hundreds of thousands that large tabular benchmarks assume. We ask
 which model ranks best when labelled data is that scarce.
 
-## Dataset and split
+### Dataset and split
 
 We use **Homesite Quote Conversion** (Kaggle): 260,753 home-insurance quotes from one insurer, each
 labelled by whether the customer bought (`QuoteConversion_Flag`). We follow the **time-based split of
@@ -31,7 +31,7 @@ becomes day of week, day of month, day of year and month. Categories are encoded
 window only. Categories under 1% of training quotes, and categories first seen later, share one
 "other" code.
 
-## The model: TabPFN
+### The model: TabPFN
 
 TabPFN (Hollmann et al., *Nature* 2025) is a transformer **pretrained on a very large number of synthetic
 tabular datasets** drawn from a prior over data-generating processes. It is never trained on the target data.
@@ -54,7 +54,7 @@ rows, we also train a **transductive row-attention transformer** from scratch, a
 Assignment 3. It attends across rows like TabPFN but learns only from the Homesite training subset.
 Section B describes it, and section E compares the two.
 
-## The claim
+### The claim
 
 > **With 2,000 or fewer labelled quotes, TabPFN captures more converting customers in the top 10% of
 > the ranked list than a tuned XGBoost on TabReD's Homesite time-based split.**
@@ -82,7 +82,7 @@ log-loss.
   judged against the spread across seeds. Section E reports the verdict, including where the claim
   fails.
 
-## References
+### References
 
 - Rubachev et al. *TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning
   Benchmarks.* ICLR 2025.

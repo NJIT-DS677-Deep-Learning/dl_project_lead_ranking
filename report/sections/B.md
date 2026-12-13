@@ -1,6 +1,6 @@
-# B. Baselines and tuning
+## B. Baselines and tuning
 
-## The baseline the claim is measured against: tuned XGBoost
+### The baseline the claim is measured against: tuned XGBoost
 
 Gradient-boosted trees are the standard to beat on tabular data. On TabReD's Homesite split, XGBoost
 is among the strongest models (0.9601 test ROC AUC in TabReD's Table 3). The claim needs a strong
@@ -28,7 +28,7 @@ opponent, so XGBoost is tuned at every training size.
   against TabReD's 0.9601 (section C). The baseline is therefore at published strength, not a weak
   stand-in.
 
-## Other baselines and comparison models
+### Other baselines and comparison models
 
 All six models share one interface: each gets the same training subset and the same validation
 months, chooses its settings by validation ROC AUC, and never sees the test months before scoring.
@@ -63,7 +63,7 @@ months, chooses its settings by validation ROC AUC, and never sees the test mont
   - a residual connection around attention, so each row's own features reach the head directly.
 - **Search space:** width 64–256, dropout 0–0.3, learning rate 1e-4 to 3e-3, and weight decay.
 
-## Is the comparison fair?
+### Is the comparison fair?
 
 1. **The tuning budget favours the baseline.** XGBoost gets 30 configurations at every size, and TabPFN
    gets none. If TabPFN still wins, tuning didn't decide it. If XGBoost wins, the extra search may be
@@ -82,18 +82,10 @@ months, chooses its settings by validation ROC AUC, and never sees the test mont
 4. **Every run finished its budget.** All 72 sweep runs and 9 replication runs completed with exit code
    0, and no neural-model run was cut short by its time limit.
 5. **Compute differs, and we report it.** TabPFN and the neural models run on a 10 GB A100 slice.
-   XGBoost and logistic regression run on 8 CPU cores. Average time per run at 500 rows:
-
-   | Model | Time per run, 500 rows |
-   |---|---|
-   | TabPFN | 93 s (no search) |
-   | XGBoost | 489 s (30 configurations) |
-   | MLP | 94 s |
-   | FT-Transformer | 1,593 s |
-
+   XGBoost and logistic regression run on 8 CPU cores. Section D lists the time and memory per run.
    Because the hardware differs, we don't compare speed in the conclusions.
 
-## Reproducibility
+### Reproducibility
 
 Every result file records the model, size, seed, chosen hyperparameters, validation ROC AUC, all trials,
 runtime, Slurm job ID, host and git commit. Each run also saves per-quote test scores (except the
