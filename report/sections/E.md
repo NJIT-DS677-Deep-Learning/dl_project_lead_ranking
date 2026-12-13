@@ -53,7 +53,7 @@ gap shows what pretraining contributes:
 
 - **Attention across rows alone does not explain TabPFN's small-data performance.** Without
   pretraining, the transductive model needs about 10,000 quotes to match TabPFN's capture at 500
-  (0.496 vs 0.481). On ROC AUC it needs 50,000 quotes to reach TabPFN's 500-quote score (0.937).
+  (0.496 vs 0.481). On ROC AUC it comes within 0.001 of TabPFN's 500-quote score only at 50,000 quotes (0.9366 vs 0.9369).
 - **The gap closes as data grows.** Pretraining matters most exactly where the claim is about.
 - **This is not a clean ablation.** The transductive model is also much smaller: one attention layer,
   one head, trained in minutes. Part of the gap is capacity, not only pretraining. A fair statement is
