@@ -1,0 +1,7 @@
+model=tabpfn n_train=2000 seed=7 host=n0808 started: Sun Dec 13 07:04:06 PM EST 2026
+model=tabpfn n_train=2000 seed=7 out=experiments/results_claimcheck/tabpfn/n2000_s7.json
+rows: train=2000 val=20138 test=16295 | cfg={'n_trials': 1}
+tabpfn 9.2.0: 2000 context rows | weights dir /course/2026/fall/ds/677/ikoutis/nk784/tabpfn_weights | {'random_state': 7}
+  val_auc=0.9423
+test capture=0.5051 (97.5% of ceiling) roc_auc=0.9496 | val_auc=0.9423 trials=1 runtime=132s -> experiments/results_claimcheck/tabpfn/n2000_s7.json
+finished: Sun Dec 13 07:06:44 PM EST 2026

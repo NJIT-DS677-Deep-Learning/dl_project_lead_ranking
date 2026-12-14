@@ -5,6 +5,41 @@ The plan itself is in [WORK_PLAN.md](WORK_PLAN.md).
 
 ---
 
+## Sun Dec 13 — follow-up claim test: result (Nikunj)
+
+**Issue:** #10. **Branch:** `feat/claim-check-tabpfn`. The design and pass rule are in the entry below,
+committed (`c39ddb8`) before any job of the test ran.
+
+### Run
+
+- **TabPFN:** 20 runs on `nk784` from `298ea34`, all exit code 0, at 500 and 2,000 quotes with seeds 0–9.
+  - TabPFN-3.5 weights downloaded once on the login node, after the licence was accepted.
+  - Smoke task first (500 quotes, seed 0), then the other 19 behind it.
+- **XGBoost:** the 40 `xgboost` and `xgboost_cv` runs were already merged in #11.
+- **Reproducibility:** the TabPFN reruns match the sweep's seeds 0–2 on capture to five decimals, and on
+  ROC AUC to within 0.0002.
+
+### Result (`python -m leadrank.claim_check`, 2,000 bootstrap resamples)
+
+| Quotes | Against | TabPFN − XGBoost, capture: mean [95% CI] | Seeds ahead (sign p) | ROC AUC: mean [95% CI] | Verdict |
+|---:|---|---|---|---|---|
+| 500 | `xgboost_cv` | +0.0121 [−0.0098, +0.0274] | 9 of 10 (0.011) | +0.0182 [+0.0123, +0.0234] | **pass rule not met** |
+| 500 | `xgboost` | +0.0062 [−0.0134, +0.0188] | 8 of 10 (0.055) | +0.0134 [+0.0089, +0.0166] | reference |
+| 2,000 | `xgboost_cv` | +0.0019 [−0.0006, +0.0049] | 7 of 10 (0.172) | +0.0118 [+0.0099, +0.0138] | **pass rule not met** |
+| 2,000 | `xgboost` | +0.0000 [−0.0027, +0.0033] | 4 of 10 (0.828) | +0.0094 [+0.0081, +0.0109] | reference |
+
+- **The pass rule is not met at either size.** The claim fails on its own follow-up test too.
+- **One seed drives the 500-quote interval.** On seed 5, TabPFN's top-10% capture is 0.390, against
+  0.457 for `xgboost_cv`, while their ROC AUC differs by only −0.0002. Every other seed has TabPFN ahead.
+- **At 2,000 quotes, more seeds give a tie with the original XGBoost.** The sweep's 3 seeds had
+  XGBoost ahead on all three.
+- **ROC AUC (exploratory):** TabPFN is ahead with intervals clear of 0 at both sizes.
+- **Written up:** `report/figures/claim_check.png`, `report/figures/claim_check.md` and
+  `experiments/results_claimcheck/claim_check.json`. Section E is updated with this result, and the PDF
+  rebuilt.
+
+---
+
 ## Sun Dec 13 — follow-up claim test: design, fixed before any run (Nikunj)
 
 **Issue:** #10. **Branch:** `feat/claim-check`. This entry is committed before any Wulver job of the test,

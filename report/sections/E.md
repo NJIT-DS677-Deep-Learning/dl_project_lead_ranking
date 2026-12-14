@@ -18,7 +18,8 @@ The claim: with 2,000 or fewer labelled quotes, TabPFN captures more converting 
   - The mean seed-by-seed gap, 0.008 (about 27 buyers), is smaller than the spread across seeds (sd
     0.021 to 0.028).
 - **So the claim as stated is not supported.** The direction favours TabPFN at 500 quotes only, and
-  three seeds cannot separate that from noise.
+  three seeds cannot separate that from noise. The 10-seed follow-up below fails its pre-registered
+  pass rule at both sizes too.
 
 ### Follow-up: XGBoost without the validation months
 
@@ -31,29 +32,40 @@ much that helped, we added `xgboost_cv`:
   on each fold's held-out part;
 - the best configuration refit on all training quotes. The validation labels are never used.
 
-Both versions ran on 10 seeds at 500 and 2,000 quotes. This test was designed after we saw the sweep,
-so it is a **follow-up experiment**. It does not replace the verdict above. Its design and pass rule
-were committed to `PROGRESS_LOG.md` before any job ran. The original `xgboost` reruns reproduce the
-sweep's seeds 0–2 exactly.
+TabPFN and both versions of XGBoost ran on 10 seeds at 500 and 2,000 quotes, each run saving its
+per-quote test scores. This test was designed after we saw the sweep, so it is a **follow-up
+experiment**. It does not replace the verdict above. Its design and pass rule were committed to
+`PROGRESS_LOG.md` before any job ran: the claim holds at a size if the mean TabPFN − `xgboost_cv`
+capture difference is above 0 and its 95% bootstrap interval, over seeds and test quotes, excludes 0.
+The original `xgboost` reruns reproduce the sweep's seeds 0–2 exactly. The TabPFN reruns match them
+on capture to five decimals and on ROC AUC to within 0.0002.
 
-| Training quotes | XGBoost, validation months | XGBoost, CV on training quotes only | Gain from the validation months | TabPFN − `xgboost_cv`, seeds 0–2 |
-|---|---:|---:|---|---|
-| 500 | 0.469 ± 0.013 | 0.463 ± 0.014 | +0.006 (about 19 buyers), ahead on 8 of 10 seeds | +0.011, ahead on 3 of 3 |
-| 2,000 | 0.505 ± 0.004 | 0.503 ± 0.004 | +0.002 (about 6 buyers), ahead on 8 of 10 seeds | −0.001, ahead on 1 of 3 |
+| Training quotes | TabPFN | XGBoost, validation months | XGBoost, CV on training quotes only | TabPFN − `xgboost_cv`: mean [95% CI] | Seeds TabPFN ahead | Pass rule |
+|---|---:|---:|---:|---|---|---|
+| 500 | 0.475 ± 0.034 | 0.469 ± 0.013 | 0.463 ± 0.014 | +0.012 [−0.010, +0.027] | 9 of 10 (p = 0.011) | **Not met** |
+| 2,000 | 0.505 ± 0.001 | 0.505 ± 0.004 | 0.503 ± 0.004 | +0.002 [−0.001, +0.005] | 7 of 10 (p = 0.17) | **Not met** |
 
-Top-10% capture on the test months, mean ± sd over seeds 0–9 unless marked.
+Top-10% capture on the test months, mean ± sd over seeds 0–9. The interval is a 95% bootstrap over
+seeds and, within each, test quotes (2,000 resamples); p is a one-sided sign test over seeds.
+
+![TabPFN minus each XGBoost per seed, with 95% bootstrap intervals](../figures/claim_check.png)
 
 - **The validation months helped XGBoost, but only a little.**
   - On capture, they are worth 0.006 at 500 quotes and 0.002 at 2,000. That is ahead on 8 of 10 seeds
     at each size (two-sided sign test p = 0.11).
   - On ROC AUC, they are worth 0.005 and 0.002, ahead on 9 of 10 seeds.
-- **Without that advantage, TabPFN's lead at 500 quotes grows from 0.008 to 0.011.** At 2,000 quotes
-  the two models are level: the mean difference is −0.001, and TabPFN is ahead on 1 of 3 seeds. Nothing reverses.
-  The extra labels explain at most a small part of XGBoost's showing at 2,000 quotes.
-- **The pass rule needs TabPFN on all 10 seeds.** It asks for a 95% bootstrap interval over seeds and
-  test quotes. TabPFN's sweep ran on seeds 0–2 only, before per-quote scores were saved, and its runs on
-  seeds 3–9 with saved scores were not completed in time. So we report the TabPFN comparison seed by seed
-  and do not claim the pass rule is met.
+- **The pass rule is not met at either size.**
+  - At 500 quotes TabPFN is ahead of `xgboost_cv` by 0.012 on average (about 38 buyers) and on 9 of 10
+    seeds, but the 95% interval runs from −0.010 to +0.027 and includes 0.
+  - One subset decides it. On seed 5, TabPFN's top-10% capture falls to 0.390 against 0.457 for
+    `xgboost_cv`, while its ROC AUC is level with XGBoost's (difference −0.0002).
+  - At 2,000 quotes the mean gap is 0.002, and its interval also includes 0.
+- **Against the original XGBoost, more seeds turn 2,000 quotes into a tie.** TabPFN − `xgboost` is
+  +0.000 [−0.003, +0.003], with TabPFN ahead on 4 of 10 seeds. The sweep's 3 seeds had XGBoost ahead on
+  all three; over 10 the two are level. At 500 quotes it is +0.006 [−0.013, +0.019], ahead on 8 of 10.
+  Neither changes the pre-registered verdict above.
+- **On ROC AUC (exploratory), TabPFN's lead is clear.** Against `xgboost_cv` it is +0.018
+  [+0.012, +0.023] at 500 quotes and +0.012 [+0.010, +0.014] at 2,000. Both intervals exclude 0.
 
 ### Where XGBoost catches up, and why the metric stops separating models
 
@@ -100,6 +112,8 @@ gap shows what pretraining contributes:
   - It is limited by context size: we ran it up to 50,000 quotes (7.3 GiB on the 10 GB slice), not on
     the full window.
   - It cannot be tuned to a metric such as top-10% capture.
+  - The top of its list is unstable on small samples. On one 500-quote subset (follow-up seed 5) its
+    top-10% capture is 0.390, against 0.457 for an XGBoost tuned the same way, while its ROC AUC is level.
   - The checkpoint we used has a **non-commercial licence**. That matters for the industry application:
     a business would need a commercial licence to deploy it.
 - **XGBoost.**
@@ -124,10 +138,11 @@ gap shows what pretraining contributes:
    XGBoost we measured this advantage in the follow-up: 0.006 of capture at 500 quotes and 0.002 at
    2,000. It biased the main comparison slightly against the claim. It does not change either verdict.
    We did not measure it for the neural models.
-2. **Few seeds for TabPFN.** The main sweep has 3 seeds per model, and TabReD uses 15. The follow-up
-   adds 10 seeds for both versions of XGBoost, but TabPFN still has 3.
-3. **No bootstrap intervals for TabPFN.** Its sweep ran before per-quote scores were saved, so every
-   TabPFN comparison is seed by seed instead of resampling test quotes.
+2. **Few seeds outside the follow-up.** The main sweep has 3 seeds per model, and TabReD uses 15. The
+   follow-up has 10 seeds for TabPFN and both versions of XGBoost, at 500 and 2,000 quotes only.
+3. **Bootstrap intervals only in the follow-up.** The sweep's TabPFN and XGBoost runs predate saved
+   per-quote scores, so the main verdict compares seeds. The follow-up's intervals also resample test
+   quotes.
 4. **One dataset and one cutoff.** Homesite is one insurer, and the 10% cutoff sits close to the
    ceiling.
 5. **Hardware.** A 10 GB GPU slice capped TabPFN's context at 50,000 quotes, and it ruled out a
@@ -135,9 +150,8 @@ gap shows what pretraining contributes:
 
 ### What we would test next
 
-1. **Finish the follow-up as designed.** Run TabPFN on seeds 3–9 at 500 and 2,000 quotes with saved
-   scores, then apply the committed pass rule: TabPFN − `xgboost_cv` above 0 with a 95% bootstrap
-   interval that excludes 0. The analysis script for this is already in the repository.
+1. **More seeds at 500 quotes.** One unlucky subset decides the follow-up's interval. More seeds would
+   show how often TabPFN's top-10% list fails at this size, and whether its lead holds otherwise.
 2. **The same budget for the neural models.** Give the MLP and FT-Transformer only the labelled quotes,
    split into training and validation, as `xgboost_cv` does.
 3. **Tighter cutoffs** (top 1–5%), where the ceiling is not binding. These would be chosen after seeing
@@ -148,8 +162,10 @@ gap shows what pretraining contributes:
 
 ### What this means in practice
 
-- **With a few hundred labelled quotes, TabPFN gives a better overall ranking with no tuning.** On the
-  three seeds we have, its lead holds when XGBoost has to tune on the same few quotes.
+- **With a few hundred labelled quotes, TabPFN gives a better overall ranking with no tuning.** Over
+  10 seeds it beats an XGBoost tuned on the same few quotes on ROC AUC, with an interval clear of 0.
+  Its top-10% list is ahead on 9 of 10 seeds but can fail on an unlucky sample, so the call-list
+  advantage is not established.
 - **For the top-10% call list,** a tuned XGBoost is just as good from about 2,000 quotes, even without
   extra validation data, and it has no licence restriction.
 - **Neither result replaces watching for drift.** The months a model is used on can differ from the
