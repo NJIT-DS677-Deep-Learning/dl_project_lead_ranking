@@ -5,6 +5,8 @@
 > time-based split.
 
 NJIT DS 677 Deep Learning · Industry Application track
+
+**Video presentation:** https://drive.google.com/file/d/1GEQSBN-fVj0ubHej6OqC_RUcyRAGLhvE/view · **Report:** [`report/report.pdf`](report/report.pdf)
 Group: Irteza Alif (`stayzen2000`) · Nikunj Nileshkumar Kantaria (`techy-Nik`)
 
 ## The problem
