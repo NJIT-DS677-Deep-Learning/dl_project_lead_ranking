@@ -24,6 +24,9 @@ CHROMES = [Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
 TITLE = "Ranking quote leads with little labelled data: TabPFN vs. XGBoost"
 BYLINE = ("Irteza Alif and Nikunj Nileshkumar Kantaria · DS 677 Deep Learning, course project "
           "(Industry Application) · New Jersey Institute of Technology · December 13, 2026")
+# Canvas: the first page must link the repository and the video presentation.
+REPO_URL = "https://github.com/NJIT-DS677-Deep-Learning/dl_project_lead_ranking"
+VIDEO_URL = "https://drive.google.com/file/d/1GEQSBN-fVj0ubHej6OqC_RUcyRAGLhvE/view"
 
 LIST_ITEM = re.compile(r"^( *)([-*]|\d+\.) +(.*)$")
 HEADING = re.compile(r"^(#{1,6}) +(.*)$")
@@ -174,7 +177,8 @@ CSS = """
 html { font-family: Cambria, Georgia, "Times New Roman", serif; font-size: 10pt; line-height: 1.32; color: #111; }
 body { margin: 0; }
 h1 { font-size: 15pt; margin: 0 0 2pt; line-height: 1.2; }
-.byline { font-size: 9.3pt; color: #333; margin-bottom: 8pt; padding-bottom: 5pt; border-bottom: 0.6pt solid #888; }
+.byline { font-size: 9.3pt; color: #333; margin-bottom: 3pt; }
+.links { font-size: 9.3pt; color: #333; margin-bottom: 8pt; padding-bottom: 5pt; border-bottom: 0.6pt solid #888; }
 h2 { font-size: 12.5pt; margin: 14pt 0 4pt; break-after: avoid; border-bottom: 0.4pt solid #bbb; padding-bottom: 2pt; }
 h3 { font-size: 10.6pt; margin: 9pt 0 3pt; break-after: avoid; }
 p { margin: 0 0 5pt; text-align: justify; hyphens: auto; }
@@ -208,7 +212,10 @@ def build() -> Path:
         body += "\n" + doc.blocks(["## References", ""] + refs)
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(TITLE)}</title>'
             f"<style>{CSS}</style></head><body><h1>{html.escape(TITLE)}</h1>"
-            f'<div class="byline">{html.escape(BYLINE)}</div>{body}</body></html>')
+            f'<div class="byline">{html.escape(BYLINE)}</div>'
+            f'<div class="links">Repository: <a href="{REPO_URL}">{html.escape(REPO_URL)}</a> · '
+            f'Video presentation: <a href="{VIDEO_URL}">{html.escape(VIDEO_URL)}</a></div>'
+            f'{body}</body></html>')
     BUILT.write_text(page, encoding="utf-8")
 
     chrome = next((c for c in CHROMES if c.exists()), None)
